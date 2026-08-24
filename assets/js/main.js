@@ -162,10 +162,27 @@ function toggleLike(btn, fid) {
     xhr.send('action=like&feedback_id=' + fid);
 }
 
+function toggleAllReplies(btn, fid) {
+    var shortList = document.getElementById('replies-short-' + fid);
+    var fullList = document.getElementById('replies-full-' + fid);
+    if(!shortList || !fullList) return;
+    var isExpanded = fullList.style.display !== 'none';
+    if(isExpanded) {
+        // collapse: show short, hide full
+        shortList.style.display = '';
+        fullList.style.display = 'none';
+        btn.innerHTML = '展开全部回复（共 ' + (document.querySelectorAll('#replies-full-' + fid + ' .reply-item').length) + ' 条）';
+    } else {
+        // expand: hide short, show full
+        shortList.style.display = 'none';
+        fullList.style.display = '';
+        btn.innerHTML = '收起回复';
+    }
+}
+
 function toggleReplies(btn, fid) {
-    var wrap = document.getElementById('replies-' + fid);
-    wrap.classList.toggle('replies-hidden');
-    btn.innerHTML = wrap.classList.contains('replies-hidden') ? '展开全部回复' : '收起回复';
+    // Keep backward compat
+    toggleAllReplies(btn, fid);
 }
 
 // Detail: select season
@@ -311,3 +328,34 @@ function sendUserMail(userId) {
     };
     xhr.send('action=send_mail&user_id=' + userId + '&subject=' + encodeURIComponent(subject) + '&content=' + encodeURIComponent(content));
 }
+
+// Toast system
+function showToast(message, type) {
+    type = type || "info";
+    var container = document.getElementById("toastContainer");
+    if(!container) {
+        container = document.createElement("div");
+        container.id = "toastContainer";
+        container.className = "toast-container";
+        document.body.appendChild(container);
+    }
+    var toast = document.createElement("div");
+    toast.className = "toast " + type;
+    var iconSvg = "";
+    if(type === "success") {
+        iconSvg = "<svg class=\"icon\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"color:var(--success);flex-shrink:0;\"><polyline points=\"20,6 9,17 4,12\"/></svg>";
+    } else if(type === "error") {
+        iconSvg = "<svg class=\"icon\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"color:var(--danger);flex-shrink:0;\"><line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"/><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"/></svg>";
+    } else if(type === "warning") {
+        iconSvg = "<svg class=\"icon\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"color:var(--warning);flex-shrink:0;\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"/><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"/></svg>";
+    } else {
+        iconSvg = "<svg class=\"icon\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"color:var(--info);flex-shrink:0;\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"16\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"8\" x2=\"12.01\" y2=\"8\"/></svg>";
+    }
+    toast.innerHTML = iconSvg + "<span>" + message + "</span>";
+    container.appendChild(toast);
+    setTimeout(function() {
+        toast.style.animation = "toastOut 0.25s ease forwards";
+        setTimeout(function() { toast.remove(); }, 250);
+    }, 2800);
+}
+

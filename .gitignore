@@ -1,0 +1,10 @@
+.trae-html-share-packages/
+data/*.db
+data/jaymovies.db
+uploads/avatars/*
+!uploads/avatars/.gitignore
+!uploads/avatars/index.html
+*.log
+.DS_Store
+.idea/
+.vscode/

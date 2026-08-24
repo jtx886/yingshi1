@@ -173,4 +173,49 @@ function csrfToken() {
 function verifyCsrf($token) {
     return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
 }
+
+function adjustColor($hex, $percent) {
+    $hex = str_replace('#', '', $hex);
+    if(strlen($hex) != 6) $hex = '8b5cf6';
+    $r = hexdec(substr($hex, 0, 2));
+    $g = hexdec(substr($hex, 2, 2));
+    $b = hexdec(substr($hex, 4, 2));
+    $r = max(0, min(255, $r + ($percent * 2.55)));
+    $g = max(0, min(255, $g + ($percent * 2.55)));
+    $b = max(0, min(255, $b + ($percent * 2.55)));
+    return '#' . sprintf('%02x%02x%02x', $r, $g, $b);
+}
+
+function refreshSessionUser() {
+    if(!empty($_SESSION['user_id'])) {
+        $db = Database::getInstance();
+        $u = $db->fetchOne("SELECT username, avatar, email, banned FROM users WHERE id = ?", [$_SESSION['user_id']]);
+        if($u) {
+            $_SESSION['username'] = $u['username'];
+            $_SESSION['avatar'] = $u['avatar'];
+            $_SESSION['email'] = $u['email'];
+            $_SESSION['banned'] = $u['banned'];
+        }
+    }
+}
+
+function buildEmailHtml($content, $greeting = '') {
+    $theme = getThemeColor();
+    return '
+    <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.1);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;">
+        <div style="background:linear-gradient(135deg,' . $theme . ',' . adjustColor($theme, -15) . ');padding:36px 30px;text-align:center;color:#fff;">
+            <div style="display:inline-flex;align-items:center;gap:10px;font-size:24px;font-weight:800;">
+                <div style="width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,0.2);display:inline-flex;align-items:center;justify-content:center;"></div>
+                Jay影视
+            </div>
+            <div style="margin-top:8px;font-size:13px;opacity:0.9;">' . ($greeting ?: '官方通知') . '</div>
+        </div>
+        <div style="padding:36px 30px;line-height:1.9;color:#333;font-size:15px;">
+            ' . $content . '
+        </div>
+        <div style="padding:20px 30px;background:#fafafa;border-top:1px solid #eee;font-size:12px;color:#aaa;text-align:center;">
+            © ' . date('Y') . ' Jay影视 版权所有 · 此邮件由系统自动发送
+        </div>
+    </div>';
+}
 ?>

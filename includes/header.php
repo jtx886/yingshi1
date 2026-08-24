@@ -83,6 +83,7 @@ function icon($name, $size = 18) {
             <a href="category.php?type=tv" class="nav-link <?php echo ($currentPage=='category.php'&&($_GET['type']??'')=='tv')?'active':''; ?>">电视剧</a>
             <a href="category.php?type=anime" class="nav-link <?php echo ($currentPage=='category.php'&&($_GET['type']??'')=='anime')?'active':''; ?>">动漫</a>
             <a href="category.php?type=variety" class="nav-link <?php echo ($currentPage=='category.php'&&($_GET['type']??'')=='variety')?'active':''; ?>">综艺</a>
+            <a href="feedback.php" class="nav-link <?php echo $currentPage=='feedback.php'?'active':''; ?>">反馈</a>
         </nav>
         <div class="header-actions">
             <div class="search-box">

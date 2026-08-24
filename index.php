@@ -307,4 +307,51 @@ function cLabel($m) { return isset($m['title']) ? '电影' : '剧集'; }
     </section>
 </div>
 
+<!-- 公告弹窗 -->
+<div class="announcement-modal" id="announcementModal">
+    <div class="announcement-card">
+        <div class="announcement-header">
+            <div class="announcement-close" onclick="closeAnnouncement(false)"><?php echo icon('close',18); ?></div>
+            <div class="announcement-icon"><?php echo icon('bell',28); ?></div>
+            <h2 class="announcement-title" id="annTitle"></h2>
+        </div>
+        <div class="announcement-body" id="annContent"></div>
+        <div class="announcement-footer">
+            <label class="announcement-dismiss">
+                <input type="checkbox" id="annDontShow"> 不再提示此公告
+            </label>
+            <button class="btn btn-primary" onclick="closeAnnouncement(document.getElementById('annDontShow').checked)">我知道了</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'api/announcement.php?action=get_latest', true);
+    xhr.onload = function() {
+        try {
+            var res = JSON.parse(xhr.responseText);
+            if(res.success) {
+                document.getElementById('annTitle').textContent = res.title || '公告';
+                document.getElementById('annContent').innerHTML = res.content || '';
+                setTimeout(function() {
+                    document.getElementById('announcementModal').classList.add('active');
+                }, 400);
+            }
+        } catch(e) {}
+    };
+    xhr.send();
+})();
+function closeAnnouncement(dontShow) {
+    document.getElementById('announcementModal').classList.remove('active');
+    if(dontShow) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', 'api/announcement.php', true);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.send('action=dismiss');
+    }
+}
+</script>
+
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

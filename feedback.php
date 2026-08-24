@@ -143,11 +143,12 @@ foreach($userRows as $u) {
 
             <?php if($totalReplies > 0): ?>
             <div class="replies-section">
-                <?php if($hasMore): ?>
-                <div class="replies-more" onclick="toggleReplies(this, <?php echo $fid; ?>)">展开全部回复（共 <?php echo $totalReplies; ?> 条）</div>
-                <?php endif; ?>
-                <div id="replies-<?php echo $fid; ?>" class="<?php echo $hasMore ? 'replies-hidden' : ''; ?>">
-                    <?php foreach($sortedReplies as $ri => $r):
+                <?php
+                // Display replies: if has more, show first 3 + toggle; otherwise show all
+                $displayReplies = $hasMore ? array_slice($sortedReplies, 0, $showCount) : $sortedReplies;
+                ?>
+                <div id="replies-short-<?php echo $fid; ?>">
+                    <?php foreach($displayReplies as $r):
                         $rUserId = $r['user_id'];
                         $rIsAdmin = $r['is_admin'] || isset($adminUserIds[$rUserId]);
                         $rName = $r['username'] ?? '匿名';
@@ -170,15 +171,11 @@ foreach($userRows as $u) {
                             <div class="reply-content"><?php echo nl2br(sanitize($r['content'])); ?></div>
                         </div>
                     </div>
-                    <?php
-                        // Display "shown" divider for 3 items
-                        if(!$hasMore && $ri + 1 == $showCount) break;
-                    ?>
                     <?php endforeach; ?>
                 </div>
                 <?php if($hasMore): ?>
-                <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
-                    <?php foreach(array_slice($sortedReplies, 0, $showCount) as $r):
+                <div id="replies-full-<?php echo $fid; ?>" class="replies-hidden" style="display:none;">
+                    <?php foreach($sortedReplies as $r):
                         $rUserId = $r['user_id'];
                         $rIsAdmin = $r['is_admin'] || isset($adminUserIds[$rUserId]);
                         $rName = $r['username'] ?? '匿名';
@@ -190,7 +187,7 @@ foreach($userRows as $u) {
                         </div>
                         <div style="flex:1;min-width:0;">
                             <div class="reply-author-info">
-                                <span class="reply-author-name" style="display:inline-flex;align-items:center;gap:8px;">
+                                <span class="reply-author-name <?php echo $rIsAdmin ? 'admin' : ''; ?>" style="display:inline-flex;align-items:center;gap:8px;">
                                     <?php echo sanitize($rName); ?>
                                     <?php if($rIsAdmin): ?>
                                     <span class="admin-badge">开发者</span>
@@ -203,6 +200,7 @@ foreach($userRows as $u) {
                     </div>
                     <?php endforeach; ?>
                 </div>
+                <div class="replies-more" id="replies-toggle-<?php echo $fid; ?>" onclick="toggleAllReplies(this, <?php echo $fid; ?>)">展开全部回复（共 <?php echo $totalReplies; ?> 条）</div>
                 <?php endif; ?>
             </div>
             <?php endif; ?>

@@ -254,16 +254,7 @@ function adjustC2(hex, percent) {
 }
 </script>
 <?php
-function adjustC2($hex, $p){$hex=str_replace('#','',$hex);if(strlen($hex)!=6)$hex='8b5cf6';$r=max(0,min(255,hexdec(substr($hex,0,2))+$p*2.55));$g=max(0,min(255,hexdec(substr($hex,2,2))+$p*2.55));$b=max(0,min(255,hexdec(substr($hex,4,2))+$p*2.55));return '#'.sprintf('%02x%02x%02x',$r,$g,$b);}
-function buildEmailHtml($content, $subtitle = '') {
-    return '
-    <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.1);">
-        <div style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);padding:30px;text-align:center;color:#fff;">
-            <div style="font-size:22px;font-weight:800;">Jay影视 · 官方邮件</div>
-            ' . ($subtitle ? '<div style="margin-top:6px;font-size:14px;opacity:0.9;">' . htmlspecialchars($subtitle) . '</div>' : '') . '
-        </div>
-        <div style="padding:35px 30px;line-height:1.9;color:#333;font-size:15px;">' . $content . '</div>
-        <div style="padding:18px 30px;background:#fafafa;border-top:1px solid #eee;font-size:12px;color:#aaa;text-align:center;">© ' . date('Y') . ' Jay影视 · 本邮件由系统发送</div>
-    </div>';
+if(!function_exists('adjustC2')) {
+    function adjustC2($hex, $p){$hex=str_replace('#','',$hex);if(strlen($hex)!=6)$hex='8b5cf6';$r=max(0,min(255,hexdec(substr($hex,0,2))+$p*2.55));$g=max(0,min(255,hexdec(substr($hex,2,2))+$p*2.55));$b=max(0,min(255,hexdec(substr($hex,4,2))+$p*2.55));return '#'.sprintf('%02x%02x%02x',$r,$g,$b);}
 }
 require_once __DIR__ . '/footer.php'; ?>
